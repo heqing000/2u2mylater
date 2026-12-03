@@ -3,11 +3,14 @@
   const shell = document.getElementById("webcam-shell");
   const visionUrl = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32";
   const modelUrl = "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task";
-  const idleScanInterval = 95;
-  const gpuIdleScanInterval = 62;
-  const gpuTrackingInterval = 30;
-  const cpuWorkerTrackingInterval = 40;
-  const mainTrackingInterval = 80;
+  const compactCapture = compactScene.matches;
+  const captureWidth = compactCapture ? 256 : 320;
+  const captureHeight = compactCapture ? 192 : 240;
+  const idleScanInterval = compactCapture ? 145 : 95;
+  const gpuIdleScanInterval = compactCapture ? 95 : 62;
+  const gpuTrackingInterval = compactCapture ? 46 : 30;
+  const cpuWorkerTrackingInterval = compactCapture ? 58 : 40;
+  const mainTrackingInterval = compactCapture ? 150 : 80;
   const fistHold = 210;
   const palmDeadZone = 0.004;
   const palmLandmarks = [0, 5, 9, 13, 17];
@@ -160,7 +163,7 @@
   }
 
   function captureGpuFrame(session) {
-    const scale = Math.min(1, 320 / feed.videoWidth, 240 / feed.videoHeight);
+    const scale = Math.min(1, captureWidth / feed.videoWidth, captureHeight / feed.videoHeight);
     const width = Math.max(1, Math.round(feed.videoWidth * scale));
     const height = Math.max(1, Math.round(feed.videoHeight * scale));
     session.gpuCapture ??= new OffscreenCanvas(width, height).getContext("2d", { willReadFrequently: true });
@@ -430,7 +433,8 @@
     const trackingInterval = session.workerReady ? workerInterval : mainTrackingInterval;
     const baseInterval = tracking ? trackingInterval : usesGpu ? gpuIdleScanInterval : idleScanInterval;
     // The worker already allows only one frame in flight. Leave time for painting on the main-thread fallback.
-    session.scanInterval = session.workerReady ? baseInterval : Math.max(baseInterval, Math.min(200, session.scanCost * 5.5));
+    const mainLoadInterval = compactCapture ? Math.min(390, session.scanCost * 7) : Math.min(200, session.scanCost * 5.5);
+    session.scanInterval = session.workerReady ? baseInterval : Math.max(baseInterval, mainLoadInterval);
     if (!canScan()) {
       session.discardBefore = now;
       session.openPalmSince = null;
@@ -442,6 +446,9 @@
       photoSphere.handAim = null;
       session.pinches.clear();
       releasePinch(session, now);
+    } else if (!session.recognizerStarted) {
+      session.recognizerStarted = true;
+      void startRecognizer(session);
     } else if (session.busy && now - session.lastScan > 1400) {
       fallbackFromWorker(session);
     } else if (
@@ -487,6 +494,7 @@
       scanInterval: idleScanInterval,
       scanCost: 0,
       handTrack: null,
+      recognizerStarted: false,
       useVideoFrames: typeof feed.requestVideoFrameCallback === "function" &&
         typeof feed.cancelVideoFrameCallback === "function",
     };
@@ -496,9 +504,9 @@
         audio: false,
         video: {
           facingMode: "user",
-          width: { ideal: 320, max: 480 },
-          height: { ideal: 240, max: 360 },
-          frameRate: { ideal: 30, max: 30 },
+          width: { ideal: captureWidth, max: compactCapture ? 320 : 480 },
+          height: { ideal: captureHeight, max: compactCapture ? 240 : 360 },
+          frameRate: { ideal: compactCapture ? 18 : 30, max: compactCapture ? 20 : 30 },
         },
       });
       if (active !== session) {
@@ -512,8 +520,11 @@
       feed.srcObject = stream;
       shell.hidden = false;
       await feed.play();
-      await startRecognizer(session);
-      if (active !== session || (!session.workerReady && !session.recognizer)) return;
+      if (!compactCapture && active === session) {
+        session.recognizerStarted = true;
+        await startRecognizer(session);
+      }
+      if (active !== session) return;
       scheduleScan(session);
     } catch (error) {
       if (active !== session) return;

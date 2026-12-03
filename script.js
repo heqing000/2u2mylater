@@ -1,7 +1,7 @@
 // ===== Tham chiếu DOM & trạng thái chung =====
 const modalEl = document.getElementById("christmas-card-modal");
-const canvasEl = document.getElementById("canvas");
 const soundBtn = document.getElementById("sound-btn");
+const musicPanel = document.getElementById("music-panel");
 const hintEl = document.getElementById("orb-hint");
 const letterBtn = document.getElementById("secret-letter-btn");
 const pinPanel = document.getElementById("letter-pin");
@@ -35,7 +35,6 @@ const FOR_NAME = (new URLSearchParams(location.search).get("to") || "T").slice(
   0,
   14,
 );
-const photoBtn = document.getElementById("photo-btn");
 let letterShown = false,
   letterRevealAt = null,
   sfxMuted = false;
@@ -145,64 +144,55 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener("pointerdown", setupSfx, { capture: true, once: true });
 document.addEventListener("click", setupSfx, { capture: true, once: true });
 
-// ===== Chụp ảnh khoảnh khắc =====
-photoBtn.addEventListener("click", (e) => {
-  e.stopPropagation();
-  const c = document.createElement("canvas");
-  c.width = canvasEl.width;
-  c.height = canvasEl.height;
-  const g = c.getContext("2d");
-  g.drawImage(canvasEl, 0, 0);
-  g.textAlign = "center";
-  g.fillStyle = "rgba(255,240,200,0.92)";
-  g.font = `italic ${Math.round(c.width * 0.032)}px 'Cormorant Garamond', serif`;
-  g.fillText(
-    "✦ Merry Christmas · " + FOR_NAME + " ✦",
-    c.width / 2,
-    c.height * 0.96,
-  );
-  const a = document.createElement("a");
-  a.download = "merry-christmas.png";
-  a.href = c.toDataURL("image/png");
-  a.click();
-});
-
 soundBtn.addEventListener("click", (e) => {
   e.stopPropagation();
-  sfxMuted = !sfxMuted;
-  soundBtn.classList.toggle("off", sfxMuted);
-  soundBtn.setAttribute("aria-pressed", String(!sfxMuted));
+  const playing = musicPanel.hidden;
+  if (playing) {
+    const player = document.createElement("iframe");
+    player.title = "Feliz Navidad – José Feliciano";
+    player.src = "https://www.youtube-nocookie.com/embed/N8NcQzMQN_U?autoplay=1&playsinline=1&rel=0";
+    player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.allowFullscreen = true;
+    musicPanel.replaceChildren(player);
+  } else {
+    musicPanel.replaceChildren();
+  }
+  musicPanel.hidden = !playing;
+  soundBtn.setAttribute("aria-expanded", String(playing));
+  soundBtn.setAttribute("aria-label", playing ? "Tắt Feliz Navidad" : "Bật Feliz Navidad");
+  sfxMuted = playing;
   if (!sfxMuted) setupSfx();
   if (sfxMaster) sfxMaster.gain.value = sfxMuted ? 0 : 1;
 });
 
 const letterCipher = {
-  "salt": "aX8B2pItch9UnTLPvSWVZA==",
+  "salt": "Ya3F3Mx6q1626Ke942fj/A==",
   "iterations": 600000,
   "entries": [
     [
-      "eVlj1kylCpeE5SpS",
-      "fEN3osa0RuGUGb5zU7vmOugB4V3EPAvliN4ieU1b50GUqWVk1A=="
+      "x5Rbq0LgFAqc+aQW",
+      "1LLkWK/y8ShjyiJo8hBfLizMngwg6IG0lqrAT5HHlmPhz9Y7FyNtr0UZ+V0DYEK1J0cT6th0Jg0jjgX8wBkCysUS6prATmclE4mKbm4jcn7txjcWV7zzfO7w4E7fj24zy4YiAOpT6OxTp/GSQA0Kyk31t+Mx8mP5gublvpmI6sm2ZOUu5wiGUHQ="
     ],
     [
-      "tmnhhZIcdy8peiqv",
-      "IPpIXbmx4uVPUA5yN94J+kXCJNWawOK0incSxRyB/HWwUov7udzwihnBRUFaNhCq1RGL7yPm/RyXu2XjAulihhBCIQ=="
+      "ejHVk4RTK7gwm6nX",
+      "8TtfLcJJjJyFQbcew06InDIM7xPEwtG/YEk8MCMwHsB9P90i+Hu6dhPsHHZ4RXV7SzZo3zaG8bbfLhyRi8gMBUrdwY5rk5n0EA=="
     ],
     [
-      "bxaFbOjv9In1yqZA",
-      "lTZRhq9sB8SUTacVOv7JtgMbPpfCFm+mBOj0waClQTtmq6ETZ8U6S2ty+bGhyUQNrDvVaHkb85cZ87aZM1ay9RfXdtlWPVbDXA=="
+      "M8EVK6sPgUlpxZMH",
+      "RktmwW4oc2K64drjFSLIwC+Sm1TEFUqMc6urZdOrU11y8SrdetgwP6wogBuCE/5QvPDKzSVX"
     ],
     [
-      "YtBvx3UbIAGCLGZo",
-      "C9J9jOu18vAlYjYZIM+dcu1CmWPgin3fIc6sjXBE7Dz7dPc4X8w6IG6y/ctpA7T+GFwljKtW"
+      "m1n6xiLMCTwdSd24",
+      "qe1rJxjDPtKeTtlRt9FMT51L/4X3aEWNWaqz7T4Eacbhi0/oETwLrRnmi1yIUTrp"
     ],
     [
-      "G9/u1Oan61sJ2A6/",
-      "Cv26Y9bmcVavU8LMlxxaEDarX2WWoh4dJC1HaZRDMX5q2u8t6gpoK5o99EzcE7pToLPLW/1icy17mZGjVcVZ1y53yRES3GyZpycSI4U1Q4/Rr9L6jODjJadYDT9FNNKozfBvOZVRiv2PXDLr7hKCO+QkhYzXnNcTpzur+secL7y5ugcm/Nh+e9k="
+      "3kN3wYCsIL1fNBpx",
+      "4bZ/3wOzf/EGCiFAAWCbl/yRRWlpU8WiQjHZQZW8N46unRNvDoMQDHh55UkD01O8zO7xTpQEI9tz5EnmS92j6r9NZQ=="
     ],
     [
-      "r3G8THqk3Ybevw5c",
-      "8YxNXl+rvXufmbb7bt+TYBJL4lbbSQqLLmCObbqpIcxcN6WyHyyeD3SvhiIrgdEy"
+      "cKB9a6/KZ7aceYsD",
+      "gk1uFHpVwmFLhMBhxPyVd0vRuAMwLz8vKmte40nc3ik3Jw8tMQ=="
     ]
   ]
 };
@@ -466,6 +456,8 @@ document.querySelectorAll(".book-page").forEach(prepareBookText);
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d", { alpha: false });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const compactScene = matchMedia("(pointer: coarse), (max-width: 700px)");
+const COMPACT_FRAME_MS = 1000 / 30;
 
 let width,
   height,
@@ -790,8 +782,22 @@ const treeOrnaments = Array.from({ length: 13 }, (_, index) => (
 const accentOrnaments = treeAccentColors.map(ornamentSprite);
 const SPHERE_CARD_WIDTH = 150;
 const SPHERE_CARD_HEIGHT = 104;
+const PHOTO_ATLAS_COLUMNS = 5;
+const PHOTO_ATLAS_WIDTH = 160;
+const PHOTO_ATLAS_HEIGHT = 90;
+const compactPhotoAtlas = compactScene.matches ? new Image() : null;
+let compactFocusedPhoto = null;
 
-function bakeSphereCard(image) {
+function photoAtlasRect(index) {
+  return [
+    index % PHOTO_ATLAS_COLUMNS * PHOTO_ATLAS_WIDTH,
+    Math.floor(index / PHOTO_ATLAS_COLUMNS) * PHOTO_ATLAS_HEIGHT,
+    PHOTO_ATLAS_WIDTH,
+    PHOTO_ATLAS_HEIGHT,
+  ];
+}
+
+function bakeSphereCard(image, left = 0, top = 0, width = image.naturalWidth, height = image.naturalHeight) {
   const tile = document.createElement("canvas");
   tile.width = SPHERE_CARD_WIDTH + 24;
   tile.height = SPHERE_CARD_HEIGHT + 24;
@@ -805,11 +811,19 @@ function bakeSphereCard(image) {
   ink.fill();
   ink.shadowColor = "transparent";
   ink.shadowBlur = 0;
-  ink.drawImage(image, 17, 17, SPHERE_CARD_WIDTH - 10, SPHERE_CARD_HEIGHT - 10);
+  ink.drawImage(image, left, top, width, height, 17, 17, SPHERE_CARD_WIDTH - 10, SPHERE_CARD_HEIGHT - 10);
   ink.strokeStyle = "#e4c487";
   ink.lineWidth = 1;
   ink.strokeRect(15.5, 15.5, SPHERE_CARD_WIDTH - 7, SPHERE_CARD_HEIGHT - 7);
   return tile;
+}
+
+function loadPhotoCard(card) {
+  const image = new Image();
+  card.image = image;
+  image.addEventListener("load", () => { card.sphereTile = bakeSphereCard(image); }, { once: true });
+  image.decoding = "async";
+  image.src = card.imageUrl;
 }
 
 const photoCards = Array.from({ length: PHOTO_COUNT }, (_, index) => {
@@ -818,10 +832,10 @@ const photoCards = Array.from({ length: PHOTO_COUNT }, (_, index) => {
   const angle = index * SPHERE_GOLDEN_ANGLE + 0.62;
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
-  const image = new Image();
   const card = {
     index,
-    image,
+    image: null,
+    imageUrl: `assets/memory-${String(index + 1).padStart(2, "0")}.jpg`,
     sphereTile: null,
     treeLevel: 0.14 + (index + 0.5) / PHOTO_COUNT * 0.72,
     treeAngle: index * SPHERE_GOLDEN_ANGLE,
@@ -833,11 +847,21 @@ const photoCards = Array.from({ length: PHOTO_COUNT }, (_, index) => {
     right: { x: -sin, y: 0, z: cos },
     up: { x: y * cos, y: -ring, z: y * sin },
   };
-  image.addEventListener("load", () => { card.sphereTile = bakeSphereCard(image); }, { once: true });
-  image.decoding = "async";
-  image.src = `assets/memory-${String(index + 1).padStart(2, "0")}.jpg`;
+  if (!compactPhotoAtlas) loadPhotoCard(card);
   return card;
 });
+if (compactPhotoAtlas) {
+  compactPhotoAtlas.decoding = "async";
+  compactPhotoAtlas.addEventListener("load", () => {
+    for (const card of photoCards) {
+      card.sphereTile = bakeSphereCard(compactPhotoAtlas, ...photoAtlasRect(card.index));
+    }
+  }, { once: true });
+  compactPhotoAtlas.addEventListener("error", () => {
+    photoCards.forEach(loadPhotoCard);
+  }, { once: true });
+  compactPhotoAtlas.src = "assets/memory-atlas.jpg";
+}
 
 // Nét chữ và tọa độ đích của hạt lấy từ cùng một canvas.
 function makeParticleText(lines, colors, fontSize, maxWidth, maxHeight) {
@@ -972,10 +996,18 @@ function drawSnow(ts) {
   ctx.restore();
 }
 
+function sceneCenterY() {
+  const center = cy - panY;
+  if (!compactScene.matches || musicPanel.hidden) return center;
+  // Leave the player above the tree as far as the viewport allows.
+  const lowerLimit = height - treeHeight / 2 - 62;
+  return Math.max(center, Math.min(lowerLimit, 273 + treeHeight / 2));
+}
+
 function tryLightTree(x, y, radius) {
   if (isTreeLit || modalEl.classList.contains("open")) return;
   const projCx = cx - panX;
-  const baseY = cy - panY + treeHeight / 2;
+  const baseY = sceneCenterY() + treeHeight / 2;
   const orbY = baseY - 30;
   if (Math.hypot(x - projCx, y - orbY) < radius) {
     lightTree();
@@ -1054,7 +1086,14 @@ function focusNextPhoto() {
     photoSequenceIndex = 0;
   }
   const index = photoSequence[photoSequenceIndex++];
-  const { normal } = photoCards[index];
+  const card = photoCards[index];
+  const { normal } = card;
+  if (!card.image && compactFocusedPhoto?.index !== index) {
+    const image = new Image();
+    compactFocusedPhoto = { index, image };
+    image.decoding = "async";
+    image.src = card.imageUrl;
+  }
   photoSphere.focusIndex = index;
   photoSphere.displayIndex = index;
   photoSphere.lastFocusIndex = index;
@@ -1269,7 +1308,8 @@ function drawTreePhotos(centerX, centerY, revealProgress, sceneAlpha) {
 
   photos.forEach(({ card, point, scale }) => {
     const image = card.image;
-    if (!image.complete || !image.naturalWidth) return;
+    const tile = image ? null : card.sphereTile;
+    if (!tile && (!image?.complete || !image.naturalWidth)) return;
     const x = centerX + point.x * scale;
     const y = centerY + point.y * scale;
     if (point.z > treeHeight * 0.035) return;
@@ -1280,6 +1320,11 @@ function drawTreePhotos(centerX, centerY, revealProgress, sceneAlpha) {
     ctx.globalAlpha = alpha * (0.72 + Math.min(0.28, -point.z / (treeHeight * 2)));
     ctx.translate(x, y);
     ctx.rotate(tilt);
+    if (tile) {
+      ctx.drawImage(tile, -width * 0.62, -height * 0.62, width * 1.24, height * 1.24);
+      ctx.restore();
+      return;
+    }
     ctx.shadowColor = "rgba(0,0,0,0.72)";
     ctx.shadowBlur = treeHeight * 0.018;
     ctx.shadowOffsetY = 2;
@@ -1297,17 +1342,22 @@ function drawTreePhotos(centerX, centerY, revealProgress, sceneAlpha) {
 
 function drawFocusedPhoto(centerX, centerY, sceneAlpha) {
   if (sceneAlpha < 0.015 || photoSphere.displayIndex < 0 || photoSphere.focusProgress < 0.015) return;
-  const image = photoCards[photoSphere.displayIndex]?.image;
+  const index = photoSphere.displayIndex;
+  const fullImage = photoCards[index].image ?? (compactFocusedPhoto?.index === index ? compactFocusedPhoto.image : null);
+  const useAtlas = !fullImage?.complete || !fullImage.naturalWidth;
+  const image = useAtlas ? compactPhotoAtlas : fullImage;
   if (!image?.complete || !image.naturalWidth) return;
+  const [sourceX, sourceY, sourceWidth, sourceHeight] = useAtlas ? photoAtlasRect(index)
+    : [0, 0, image.naturalWidth, image.naturalHeight];
 
   const maxWidth = width < 700
     ? width * 0.72
     : Math.min(width * 0.38, height * 0.68, 560);
   const maxHeight = Math.min(height * 0.52, 450);
-  const fit = Math.min(maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+  const fit = Math.min(maxWidth / sourceWidth, maxHeight / sourceHeight);
   const grow = 1 - (1 - photoSphere.focusProgress) ** 3;
-  const imageWidth = image.naturalWidth * fit * grow;
-  const imageHeight = image.naturalHeight * fit * grow;
+  const imageWidth = sourceWidth * fit * grow;
+  const imageHeight = sourceHeight * fit * grow;
   const pad = Math.max(8, treeHeight * 0.026) * grow;
   const cardWidth = imageWidth + pad * 2;
   const cardHeight = imageHeight + pad * 2;
@@ -1327,7 +1377,8 @@ function drawFocusedPhoto(centerX, centerY, sceneAlpha) {
   ctx.shadowBlur = 0;
   ctx.filter = "none";
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(image, centerX - imageWidth / 2, centerY - imageHeight / 2, imageWidth, imageHeight);
+  ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight,
+    centerX - imageWidth / 2, centerY - imageHeight / 2, imageWidth, imageHeight);
   ctx.strokeStyle = "rgba(255,232,183,0.82)";
   ctx.lineWidth = Math.max(0.65, treeHeight * 0.0017);
   ctx.beginPath();
@@ -1362,7 +1413,7 @@ function drawTreeSpiral(centerX, baseY, reveal, elapsed) {
   if (progress === 0 || star === 1) return;
   const strength = Math.min(1, progress * 20) * (1 - star);
   const head = treeSpiralPoint(rise, centerX, baseY);
-  const segments = Math.max(1, Math.ceil(rise * 140));
+  const segments = Math.max(1, Math.ceil(rise * (compactScene.matches ? 90 : 140)));
   const front = new Path2D();
   const back = new Path2D();
   let previous = treeSpiralPoint(0, centerX, baseY);
@@ -1541,7 +1592,7 @@ window.addEventListener("mouseout", () => {
 
 function isTreeStarAt(x, y, now) {
   return photoSphere.target === 0 && treeLighting(now).star === 1 &&
-    Math.hypot(x - (cx - panX), y - (cy - panY - treeHeight / 2)) <= STAR_TAP_RADIUS;
+    Math.hypot(x - (cx - panX), y - (sceneCenterY() - treeHeight / 2)) <= STAR_TAP_RADIUS;
 }
 
 canvas.addEventListener("click", (event) => {
@@ -1557,9 +1608,10 @@ canvas.addEventListener("click", (event) => {
 
 function resize() {
   handBurst = null;
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
   width = window.innerWidth;
   height = window.innerHeight;
+  const pixelRatioLimit = compactScene.matches ? Math.min(1.25, Math.sqrt(700000 / (width * height))) : 2;
+  dpr = Math.min(window.devicePixelRatio || 1, pixelRatioLimit);
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // nét hơn trên màn Retina/điện thoại
@@ -1571,11 +1623,12 @@ function resize() {
 }
 
 function initSceneObjects() {
+  const compact = compactScene.matches;
   treeParticles = [];
   bgStars = [];
   nameTargets = null;
   snow = [];
-  for (let i = 0; i < (width < 700 ? 70 : 130); i++)
+  for (let i = 0; i < (compact ? 45 : 130); i++)
     snow.push({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -1584,7 +1637,7 @@ function initSceneObjects() {
       ph: Math.random() * 6.28,
       dr: 0.2 + Math.random() * 0.5,
     });
-  for (let i = 0; i < (width < 700 ? 95 : 155); i++)
+  for (let i = 0; i < (compact ? 55 : 155); i++)
     bgStars.push({
       x: Math.random() * width * 2 - width * 0.5,
       y: Math.random() * height,
@@ -1592,11 +1645,10 @@ function initSceneObjects() {
       twinkle: Math.random() * Math.PI * 2,
       speed: 0.02 + Math.random() * 0.03,
     });
-  // Use fewer point particles than the original scene, while keeping the layered tree look.
-  const treeParticleCount = width < 700 ? 600 : 900;
+  const treeParticleCount = compact ? 420 : 900;
   const ornamentCount = Math.round(treeParticleCount * 0.04);
   const garlandCount = Math.round(treeParticleCount * 0.2);
-  const sparkCount = width < 700 ? 80 : 120;
+  const sparkCount = compact ? 52 : 120;
   const sparkColors = ["#69db9e", "#b8eed4", "#ffc4d0", "#ffe0a3"];
   treeSpiralSparks = Array.from({ length: sparkCount }, (_, i) => {
     const spreadAngle = Math.random() * Math.PI * 2;
@@ -1685,7 +1737,7 @@ function initSceneObjects() {
       level,
       igniteAt: rise * 0.93 + phaseDelay - 0.035,
       sprite,
-      baseSize: size,
+      baseSize: compact && type !== "ornament" ? size * 1.08 : size,
       twinklePhase: Math.random() * Math.PI * 2,
       twinkleSpeed: 0.008 + Math.random() * (type === "garland" ? 0.022 : 0.036),
       hoverGlow: 0,
@@ -1799,9 +1851,15 @@ const treeStarImageRadius = 40;
 drawStar(treeStarImage.getContext("2d"), 152, 152, treeStarImageRadius, 8, 14, 0);
 
 let lastTime = 0,
+  nextCompactFrame = 0,
   startTs = null;
 function animate(ts) {
   requestAnimationFrame(animate);
+  if (compactScene.matches) {
+    if (ts + 1 < nextCompactFrame) return;
+    const missedFrame = !nextCompactFrame || ts - nextCompactFrame >= COMPACT_FRAME_MS;
+    nextCompactFrame = (missedFrame ? ts : nextCompactFrame) + COMPACT_FRAME_MS;
+  }
   if (!startTs) startTs = ts;
   const elapsed = ts - startTs;
   const delta = ts - lastTime;
@@ -1821,7 +1879,7 @@ function animate(ts) {
   panX += (targetPanX - panX) * 0.04 * timeScale;
   panY += (targetPanY - panY) * 0.04 * timeScale;
   const projCx = cx - panX,
-    projCy = cy - panY,
+    projCy = sceneCenterY(),
     baseY = projCy + treeHeight / 2,
     sY = projCy - treeHeight / 2;
   const now = performance.now();
@@ -1839,8 +1897,6 @@ function animate(ts) {
     }
     hintEl.classList.toggle("show", !isTreeLit || showStarHint);
   }
-  if (reveal.star === 1 && !photoBtn.classList.contains("show")) photoBtn.classList.add("show");
-
   ctx.globalCompositeOperation = "source-over";
   ctx.fillStyle = "#050a13";
   ctx.fillRect(0, 0, width, height);

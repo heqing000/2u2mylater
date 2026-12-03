@@ -616,9 +616,26 @@ canvas {
   line-height: 1;
   padding: 0;
 }
-#sound-btn.off {
-  color: rgba(255, 255, 255, 0.35);
-  text-decoration: line-through;
+#sound-btn[aria-expanded="true"] {
+  background-color: #423419;
+  border-color: #c9a752;
+}
+#music-panel {
+  position: fixed;
+  top: 60px;
+  left: 16px;
+  z-index: 140;
+  width: min(320px, calc(100vw - 32px));
+  border: 1px solid #806e49;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #101914;
+}
+#music-panel iframe {
+  display: block;
+  width: 100%;
+  height: 200px;
+  border: 0;
 }
 
 #orb-hint {
@@ -847,28 +864,6 @@ canvas {
   font-family: inherit;
   line-height: 1;
 }
-#photo-btn {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(212, 175, 55, 0.6);
-  background: rgba(10, 17, 40, 0.6);
-  color: #ffe9a8;
-  font-size: 18px;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1.5s;
-  z-index: 60;
-}
-#photo-btn.show {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* ===== Sách: bìa da, giấy cói, mép trang, dải ruy băng ===== */
 .card-inside-right {
   background: radial-gradient(ellipse at 30% 15%, #43211a 0%, #1a0d09 75%);
