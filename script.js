@@ -150,7 +150,7 @@ soundBtn.addEventListener("click", (e) => {
   if (playing) {
     const player = document.createElement("iframe");
     player.title = "Feliz Navidad – José Feliciano";
-    player.src = "https://www.youtube-nocookie.com/embed/N8NcQzMQN_U?autoplay=1&playsinline=1&rel=0";
+    player.src = "https://www.youtube-nocookie.com/embed/N8NcQzMQN_U?autoplay=1&playsinline=1&start=25&end=51&rel=0";
     player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     player.referrerPolicy = "strict-origin-when-cross-origin";
     player.allowFullscreen = true;
@@ -167,32 +167,32 @@ soundBtn.addEventListener("click", (e) => {
 });
 
 const letterCipher = {
-  "salt": "Ya3F3Mx6q1626Ke942fj/A==",
+  "salt": "iaBG1lxW0QPmSjpClCanYg==",
   "iterations": 600000,
   "entries": [
     [
-      "x5Rbq0LgFAqc+aQW",
-      "1LLkWK/y8ShjyiJo8hBfLizMngwg6IG0lqrAT5HHlmPhz9Y7FyNtr0UZ+V0DYEK1J0cT6th0Jg0jjgX8wBkCysUS6prATmclE4mKbm4jcn7txjcWV7zzfO7w4E7fj24zy4YiAOpT6OxTp/GSQA0Kyk31t+Mx8mP5gublvpmI6sm2ZOUu5wiGUHQ="
+      "c27QfIUWLwKm+Qi2",
+      "g7M64EAU7opCxd8d/bNIqTPwvC7+LvWgIQMdxTT/7cK6KmoKyt/dDnLG80otEt7YXVO/6qux2wR5C8H7C0wOVLtPu02gir4Evg=="
     ],
     [
-      "ejHVk4RTK7gwm6nX",
-      "8TtfLcJJjJyFQbcew06InDIM7xPEwtG/YEk8MCMwHsB9P90i+Hu6dhPsHHZ4RXV7SzZo3zaG8bbfLhyRi8gMBUrdwY5rk5n0EA=="
+      "r/ZpOBtT+US4iq0W",
+      "oemTNL3rkcW7zkE27JOYEvXIlC85a/7EGNKk2UovouZXLype9Q=="
     ],
     [
-      "M8EVK6sPgUlpxZMH",
-      "RktmwW4oc2K64drjFSLIwC+Sm1TEFUqMc6urZdOrU11y8SrdetgwP6wogBuCE/5QvPDKzSVX"
+      "FHguQ1wtzWrXA/f3",
+      "JhfzCgq41NC8fLmoln0O6L4oFRhASsik7Shy19W1GiYraZAxvLWyBcbud3NhXjB/DlCGJEW03XDo15HALJBMjqLNwA=="
     ],
     [
-      "m1n6xiLMCTwdSd24",
-      "qe1rJxjDPtKeTtlRt9FMT51L/4X3aEWNWaqz7T4Eacbhi0/oETwLrRnmi1yIUTrp"
+      "hql2FGDfXHk2uYvs",
+      "jcNbZYpHrDjBkyUkvBc2mf6fAhABPmwxH3L7PI5zZmVbYgOkBi8MdS8xDQOnElmQ"
     ],
     [
-      "3kN3wYCsIL1fNBpx",
-      "4bZ/3wOzf/EGCiFAAWCbl/yRRWlpU8WiQjHZQZW8N46unRNvDoMQDHh55UkD01O8zO7xTpQEI9tz5EnmS92j6r9NZQ=="
+      "jHKSwJlO6/hI/en/",
+      "Dp73DWfZoXZ3CkuNTMU43GkeYV+QEETXeA01N6ypZdA/X4p6yQEpx0od7wdwPG1qRoDijrrU"
     ],
     [
-      "cKB9a6/KZ7aceYsD",
-      "gk1uFHpVwmFLhMBhxPyVd0vRuAMwLz8vKmte40nc3ik3Jw8tMQ=="
+      "/TfO4PWUc4kE0+8V",
+      "uwLHmavNtXP1RXZU2Gyd+b66gDatRe4kJcRnQP/4M9fX/8kT0Z5AGK1rXCfjuoy4VpG1oMorUCGa0Q5nzAwX3dHDy1DhJ9rtZh1uIjFmNNIdaxlBKouGsgDM/d2/Kor8IVOf05IXwrFbEzkNXkQuVAObHM401b9bQGHHF+ksVfLCQSCkhUIw71s="
     ]
   ]
 };
