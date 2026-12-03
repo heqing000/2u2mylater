@@ -1,0 +1,1151 @@
+body,
+html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  font-family: "Playfair Display", "Georgia", serif;
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 2l3.5 10.5L30 16l-10.5 3.5L16 30l-3.5-10.5L2 16l10.5-3.5z' fill='%23ffe9a8' stroke='%23c9a752'/%3E%3C/svg%3E")
+      16 16,
+    auto;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#canvas.photo-sphere-mode {
+  touch-action: none;
+  cursor: grab;
+}
+#canvas.star-hover {
+  cursor: pointer;
+}
+#canvas.photo-sphere-mode.dragging {
+  cursor: grabbing;
+}
+#webcam-shell {
+  display: none !important;
+  position: fixed;
+  z-index: 80;
+  top: 16px;
+  right: 16px;
+  box-sizing: border-box;
+  width: clamp(132px, 18vw, 224px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(255, 222, 159, 0.76);
+  border-radius: 13px;
+  background:
+    linear-gradient(145deg, rgba(44, 37, 49, 0.75), rgba(9, 10, 20, 0.94));
+  box-shadow:
+    0 0 0 3px rgba(13, 12, 21, 0.52),
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    0 0 24px rgba(255, 196, 100, 0.13);
+}
+#webcam-shell[hidden] {
+  display: none;
+}
+#webcam-feed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.camera-live-dot {
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff716c;
+  box-shadow: 0 0 10px rgba(255, 100, 90, 0.75);
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  #webcam-shell {
+    top: 12px;
+    right: 12px;
+    width: 112px;
+    border-radius: 10px;
+  }
+}
+
+#secret-letter-btn {
+  position: absolute;
+  bottom: max(3.5%, 14px);
+  left: 50%;
+  z-index: 50;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition: opacity 650ms ease, transform 650ms ease;
+}
+#secret-letter-btn.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+#secret-letter-btn.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#secret-letter-btn:focus-visible {
+  outline: 2px solid #f3d694;
+  outline-offset: 5px;
+}
+
+.letter-envelope {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: clamp(106px, 14vw, 140px);
+  aspect-ratio: 1.65;
+  perspective: 450px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #386357, #112c27);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46), 0 0 22px rgba(89, 194, 155, 0.14);
+  transition: transform 340ms ease;
+}
+.letter-note {
+  position: absolute;
+  inset: 10% 8% 6%;
+  z-index: 1;
+  padding: 6px 5px;
+  border: 1px solid #dac6a3;
+  border-radius: 3px;
+  background: linear-gradient(145deg, #fff6e5, #e7d2ab);
+  color: #644630;
+  font: italic 700 clamp(9px, 1.15vw, 12px) "Times New Roman", Times, serif;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: transform 460ms cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+.letter-pocket,
+.letter-flap {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.letter-pocket {
+  z-index: 2;
+  border: 1px solid rgba(229, 211, 157, 0.41);
+  background: linear-gradient(155deg, #366659 0%, #274e45 50%, #1c3831 100%);
+  clip-path: polygon(0 5%, 50% 55%, 100% 5%, 100% 100%, 0 100%);
+}
+.letter-pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #3d6f61, #23483d);
+  clip-path: polygon(0 100%, 45% 48%, 55% 48%, 100% 100%);
+}
+.letter-flap {
+  bottom: auto;
+  height: 66%;
+  z-index: 3;
+  transform-origin: top;
+  background: #bca879;
+  clip-path: polygon(0 0, 100% 0, 100% 9%, 57% 91%, 50% 98%, 43% 91%, 0 9%);
+  transition: transform 430ms ease, z-index 0s 180ms;
+}
+.letter-flap::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 2px;
+  border-radius: inherit;
+  background: linear-gradient(166deg, #4e8273, #2a5145 78%);
+  clip-path: inherit;
+}
+.letter-seal {
+  position: absolute;
+  top: 61%;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 22%;
+  aspect-ratio: 1;
+  border: 1px solid #a55a58;
+  border-radius: 49% 53% 45% 51%;
+  background: radial-gradient(circle at 32% 24%, #ba6a64, #883d43 52%, #571e31);
+  color: #f8d6a2;
+  font-size: clamp(12px, 1.4vw, 17px);
+  box-shadow: inset 0 0 0 2px rgba(245, 171, 137, 0.14), 0 3px 6px #11231e;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  transition: opacity 180ms ease, transform 280ms ease;
+}
+#secret-letter-btn:is(:hover, :focus-visible) .letter-envelope { transform: translateY(-3px); }
+#secret-letter-btn:is(:hover, :focus-visible) .letter-flap { z-index: 0; transform: rotateX(158deg); }
+#secret-letter-btn:is(:hover, :focus-visible) .letter-note { transform: translateY(-31%); }
+#secret-letter-btn:is(:hover, :focus-visible) .letter-seal {
+  opacity: 0;
+  transform: translate(-50%, -64%) scale(0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  #secret-letter-btn, .letter-envelope, .letter-note, .letter-flap, .letter-seal { transition: none; }
+}
+
+#christmas-card-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 5, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  perspective: 1500px;
+}
+#christmas-card-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.letter-pin {
+  --pin-key-size: clamp(44px, 10dvh, 58px);
+  box-sizing: border-box;
+  width: min(328px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(14px, 4dvh, 28px) 18px;
+  border: 1px solid #806e49;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top, #263d37, #151f24 64%, #12191e);
+  box-shadow: 0 18px 56px #030609b3, inset 0 0 0 4px #e7cf9410;
+  color: #ffedc7;
+  text-align: center;
+}
+.pin-seal {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  aspect-ratio: 1;
+  margin: 0 auto 12px;
+  border: 1px solid #b47165;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #b6655d, #672d38 75%);
+  box-shadow: 0 3px 12px #0d1618, inset 0 0 0 2px #ffdcab26;
+  font-size: 20px;
+}
+.letter-pin h2 {
+  margin: 0;
+  font: 700 25px/1.2 "Cormorant Garamond", "Times New Roman", serif;
+}
+.pin-instructions {
+  margin: 5px 0 0;
+  color: #d8c9a9;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+  margin-top: 17px;
+}
+.pin-dots span {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #c3ad79;
+  border-radius: 50%;
+  transition: background-color 120ms ease;
+}
+.pin-dots .filled {
+  background-color: #ffe1a1;
+  box-shadow: 0 0 8px #f8bd634a;
+}
+.pin-dots.invalid span {
+  border-color: #eda29a;
+}
+.pin-status {
+  min-height: 18px;
+  margin: 7px 0 8px;
+  color: #ffbcb3;
+  font: 13px/18px system-ui, sans-serif;
+}
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, var(--pin-key-size));
+  justify-content: center;
+  gap: clamp(7px, 1.5dvh, 11px) 15px;
+}
+.pin-keypad button {
+  width: var(--pin-key-size);
+  height: var(--pin-key-size);
+  border: 1px solid #bfa87f64;
+  border-radius: 50%;
+  background: #f1dfa616;
+  color: #fff0d0;
+  font: 400 24px/1 system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pin-keypad button:hover {
+  background-color: #f1dfa630;
+}
+.pin-keypad button:active {
+  background-color: #f1dfa657;
+}
+.pin-keypad button:focus-visible,
+.card-close:focus-visible {
+  outline: 2px solid #ffe1a1;
+  outline-offset: 3px;
+}
+.pin-keypad button[data-digit="0"] {
+  grid-column: 2;
+}
+.pin-keypad button[data-pin-delete] {
+  border-color: transparent;
+  background: transparent;
+  font-size: 21px;
+}
+
+.card-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 40px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: color 0.3s;
+  z-index: 210;
+}
+.card-close:hover {
+  color: #c9a752;
+}
+
+.card-3d-container {
+  width: min(420px, 88vw);
+  height: min(580px, 84vh);
+  position: relative;
+  transition: transform 0.8s ease;
+}
+.card-3d {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+}
+.card-3d.is-open {
+  transform: translateX(50%);
+}
+
+.card-hinge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 2;
+}
+
+.card-3d.is-open .card-hinge {
+  transform: rotateY(-160deg);
+}
+
+.card-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 6px;
+}
+
+.card-front {
+  background:
+    linear-gradient(145deg, #1c1822 0%, #0d0b12 100%),
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(200, 180, 150, 0.05) 0%,
+      transparent 8%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(201, 167, 82, 0.04) 0%,
+      transparent 6%
+    );
+  border: 2px solid #c9a752;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.card-front-inside {
+  background: linear-gradient(145deg, #0f0d14 0%, #050408 100%);
+  border: 1px solid #c9a752;
+  transform: rotateY(180deg);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-inside-right {
+  background: linear-gradient(135deg, #161219 0%, #0a080c 100%);
+  border: 1px solid #c9a752;
+  z-index: 1;
+  box-shadow: inset 0 0 30px rgba(201, 167, 82, 0.05);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.right-layout {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 0 20px 0;
+  box-sizing: border-box;
+}
+
+.scrollable-message {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 35px;
+  margin-bottom: 10px;
+}
+
+.scrollable-message::-webkit-scrollbar {
+  width: 5px;
+}
+.scrollable-message::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollable-message::-webkit-scrollbar-thumb {
+  background: rgba(201, 167, 82, 0.3);
+  border-radius: 10px;
+}
+.scrollable-message::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 167, 82, 0.8);
+}
+
+.fixed-signature {
+  flex-shrink: 0;
+  padding: 0 35px;
+}
+
+.fixed-signature .card-signature {
+  margin-top: 15px;
+  border-top: 1px solid rgba(201, 167, 82, 0.2);
+  padding-top: 20px;
+}
+
+#custom-cover {
+  position: relative;
+  border: 1px solid rgba(201, 167, 82, 0.5);
+  width: 85%;
+  height: 92%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 50px 0;
+}
+.front-flourish {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: rgba(201, 167, 82, 0.9);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 13px;
+  letter-spacing: 5px;
+  z-index: 10;
+  filter: drop-shadow(0 0 5px rgba(201, 167, 82, 0.6));
+}
+.front-flourish.top {
+  top: 20px;
+}
+.front-flourish.bottom {
+  bottom: 20px;
+}
+
+.cover-star {
+  font-size: 80px;
+  color: #c9a752;
+  margin: 25px 0;
+  filter: drop-shadow(0 0 15px rgba(201, 167, 82, 0.8));
+}
+.click-hint {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: auto;
+  padding-bottom: 25px;
+  animation: pulseHint 2s infinite;
+}
+@keyframes pulseHint {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.inside-content {
+  width: 85%;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.card-ornament {
+  font-family: "Cormorant Garamond", serif;
+  letter-spacing: 8px;
+  color: #c9a752;
+  font-size: 14px;
+  margin-top: 15px;
+  margin-bottom: 25px;
+  font-weight: 500;
+}
+.card-title {
+  font-family: "Playfair Display", serif;
+  color: #fff;
+  font-size: 34px;
+  letter-spacing: 5px;
+  margin: 0 0 30px 0;
+  text-shadow: 0 2px 15px rgba(201, 167, 82, 0.4);
+}
+.card-wish {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #e0d5c1;
+  line-height: 1.6;
+  border-bottom: 1px solid rgba(201, 167, 82, 0.2);
+  padding-bottom: 30px;
+  margin-bottom: 0;
+}
+
+.card-message {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #e6dccb;
+  line-height: 1.8;
+  margin: 0 0 24px 0;
+  text-align: left;
+}
+.card-message em {
+  display: block;
+  text-align: center;
+  color: #f1d98a;
+  font-size: 22px;
+  font-style: italic;
+  text-shadow: 0 0 14px rgba(201, 167, 82, 0.45);
+}
+.card-signature {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  color: #c9a752;
+  font-size: 17px;
+  letter-spacing: 2px;
+  margin-top: 40px;
+  border-top: 1px solid rgba(201, 167, 82, 0.2);
+  padding-top: 30px;
+}
+
+/* ===== Nút điều khiển & gợi ý ===== */
+#sound-btn {
+  position: fixed;
+  z-index: 150;
+  border: 1px solid rgba(201, 167, 82, 0.5);
+  background: rgba(10, 8, 14, 0.55);
+  color: rgba(255, 240, 200, 0.85);
+  font-family: "Cormorant Garamond", serif;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.8s ease,
+    color 0.3s,
+    border-color 0.3s;
+}
+#sound-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+#sound-btn:hover {
+  color: #fff;
+  border-color: #c9a752;
+}
+#sound-btn {
+  left: 16px;
+  top: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+}
+#sound-btn.off {
+  color: rgba(255, 255, 255, 0.35);
+  text-decoration: line-through;
+}
+
+#orb-hint {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: 90%;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: rgba(255, 240, 200, 0.85);
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.9),
+    0 0 14px rgba(255, 215, 120, 0.5);
+  transition: opacity 1.2s ease;
+}
+#orb-hint.show {
+  opacity: 1;
+  animation: pulseHint 2.6s infinite;
+}
+
+/* ===== Điện thoại / màn hẹp ===== */
+@media (max-width: 760px) {
+  /* Không đủ chỗ cho 2 trang: lật bìa xong thì ẩn đi, chỉ hiện lá thư */
+  .card-3d.is-open {
+    transform: none;
+  }
+  .card-3d.is-open .card-hinge {
+    transform: rotateY(-180deg);
+    visibility: hidden;
+    transition:
+      transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+      visibility 0s linear 0.9s;
+  }
+  .card-hinge {
+    transition:
+      transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+      visibility 0s linear 0s;
+  }
+  .card-title {
+    font-size: 28px;
+    letter-spacing: 3px;
+  }
+  .card-ornament {
+    letter-spacing: 5px;
+  }
+  .card-wish {
+    font-size: 18px;
+  }
+  .card-message {
+    font-size: 21px;
+  }
+  .scrollable-message,
+  .fixed-signature {
+    padding: 0 20px;
+  }
+  .right-layout {
+    padding-top: 26px;
+  }
+  .card-close {
+    right: 16px;
+    top: 10px;
+  }
+  #orb-hint {
+    font-size: 16px;
+  }
+}
+
+/* ===== Thư dạng sách ===== */
+.book-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 35px;
+}
+.book-pages {
+  position: relative;
+  flex: 1;
+  perspective: 1400px;
+}
+.book-page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: translateX(18px) rotateY(12deg);
+  transition:
+    opacity 0.6s ease,
+    transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.book-page.active {
+  opacity: 1;
+  transform: none;
+}
+#christmas-card-modal.open .book-page.active {
+  pointer-events: auto;
+}
+.book-page.past {
+  opacity: 0;
+  transform: rotateY(-80deg);
+}
+.book-page .card-message {
+  margin: auto 0;
+  font-size: 19px;
+  line-height: 1.8;
+}
+.book-page .card-signature {
+  margin: 24px 0 auto;
+  text-align: center;
+}
+.book-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 35px 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 167, 82, 0.2);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 16px;
+  letter-spacing: 3px;
+  color: #c9a752;
+}
+.book-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 167, 82, 0.6);
+  background: transparent;
+  color: #e8d29a;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    opacity 0.3s;
+}
+.book-btn:hover:not(:disabled) {
+  background: rgba(201, 167, 82, 0.2);
+}
+.book-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+@media (max-width: 760px) {
+  .book-wrap {
+    padding: 0 20px;
+  }
+  .book-nav {
+    margin: 12px 20px 0;
+  }
+}
+
+.cover-wish {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(255, 240, 200, 0.7);
+  text-align: center;
+}
+
+/* ===== Thư: chữ hiện dần từng từ ===== */
+.book-page.active .w {
+  animation: wordIn 0.7s ease both;
+}
+.book-page.active .w-em {
+  animation: wordInEm 1.8s ease both;
+}
+.book-page .card-signature {
+  opacity: 1;
+}
+.book-page.active .card-signature {
+  animation: wordIn 1.6s ease both;
+  animation-delay: var(--sig, 1s);
+}
+@keyframes wordIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes wordInEm {
+  0% {
+    opacity: 0;
+    filter: blur(8px);
+    text-shadow: 0 0 0 rgba(241, 217, 138, 0);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+    text-shadow: 0 0 26px rgba(255, 225, 140, 0.95);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    text-shadow: 0 0 14px rgba(201, 167, 82, 0.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-page .w,
+  .book-page .card-signature {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.card-close {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  line-height: 1;
+}
+#photo-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  background: rgba(10, 17, 40, 0.6);
+  color: #ffe9a8;
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.5s;
+  z-index: 60;
+}
+#photo-btn.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ===== Sách: bìa da, giấy cói, mép trang, dải ruy băng ===== */
+.card-inside-right {
+  background: radial-gradient(ellipse at 30% 15%, #43211a 0%, #1a0d09 75%);
+  outline: 1px dashed rgba(201, 167, 82, 0.35);
+  outline-offset: -8px;
+}
+.book-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0;
+  margin: 0 16px 0 20px;
+  background:
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(90, 60, 20, 0.18) 0,
+      transparent 40px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(70, 40, 10, 0.38) 0,
+      rgba(70, 40, 10, 0) 9%,
+      rgba(0, 0, 0, 0) 92%,
+      rgba(70, 40, 10, 0.14) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 90, 40, 0.04) 0 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(#f9f1de, #efe2c2);
+  border-radius: 2px 6px 6px 2px;
+  box-shadow:
+    1px 0 0 #e6d8b4,
+    2px 0 0 #fbf4e2,
+    3px 0 0 #dccda6,
+    4px 0 0 #f5ecd2,
+    5px 0 0 #cdbd94,
+    0 12px 26px rgba(0, 0, 0, 0.7),
+    inset 0 0 40px rgba(140, 100, 40, 0.2);
+}
+.book-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 10px 10px 10px 16px;
+  pointer-events: none;
+  z-index: 2;
+  border: 1px solid rgba(150, 110, 40, 0.55);
+  box-shadow:
+    inset 0 0 0 3px rgba(249, 241, 222, 0.9),
+    inset 0 0 0 4px rgba(150, 110, 40, 0.25);
+}
+.book-wrap::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 30px;
+  width: 15px;
+  height: 70px;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(90deg, #8e0f23, #c0203a 50%, #7a0b1c);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+.book-pages {
+  position: relative;
+  flex: 1;
+  perspective: 1400px;
+}
+.book-pages::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 26px;
+  height: 26px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0) 50%,
+    #d4c293 50%,
+    #f6edd2 100%
+  );
+  box-shadow: -3px -3px 6px rgba(70, 40, 10, 0.2);
+}
+.book-page {
+  padding: 34px 32px 36px 38px;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  scrollbar-width: thin;
+}
+.book-page::before {
+  content: "❦";
+  display: block;
+  text-align: center;
+  color: #a07a2a;
+  font-size: 20px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.book-page .card-message {
+  color: #3b2a1a;
+  text-align: justify;
+  hyphens: auto;
+  font-weight: 600;
+  text-shadow: none;
+}
+.book-page .card-message em {
+  color: #7a1f2b;
+  text-shadow: none;
+}
+.book-page.active .w-em {
+  animation: wordInPaper 1.8s ease both;
+}
+@keyframes wordInPaper {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.book-page .card-signature {
+  color: #8a6a24;
+  border-top: 1px solid rgba(138, 106, 36, 0.35);
+  padding-top: 18px;
+  margin-top: 20px;
+  font-size: 16px;
+}
+.book-nav {
+  margin: 16px 24px 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ===== Trang trái: hiện trang vừa lật ===== */
+.card-front-inside {
+  background: radial-gradient(ellipse at 70% 15%, #43211a 0%, #1a0d09 75%);
+}
+.card-front-inside .inside-content {
+  transition: opacity 0.4s;
+}
+.left-book {
+  position: absolute;
+  top: 40px;
+  bottom: 76px;
+  left: 20px;
+  right: 16px;
+  perspective: 1400px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  z-index: 2;
+}
+.left-book.show {
+  opacity: 1;
+}
+.left-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 34px 38px 36px 32px;
+  transform-origin: right center;
+  text-align: left;
+  background:
+    radial-gradient(
+      circle at 0 100%,
+      rgba(90, 60, 20, 0.18) 0,
+      transparent 40px
+    ),
+    F
+      linear-gradient(
+        270deg,
+        rgba(70, 40, 10, 0.38) 0,
+        rgba(70, 40, 10, 0) 9%,
+        rgba(0, 0, 0, 0) 92%,
+        rgba(70, 40, 10, 0.14) 100%
+      ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 90, 40, 0.04) 0 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(#f9f1de, #efe2c2);
+  border-radius: 6px 2px 2px 6px;
+  box-shadow:
+    -1px 0 0 #e6d8b4,
+    -2px 0 0 #fbf4e2,
+    -3px 0 0 #dccda6,
+    -4px 0 0 #f5ecd2,
+    -5px 0 0 #cdbd94,
+    0 12px 26px rgba(0, 0, 0, 0.7),
+    inset 0 0 40px rgba(140, 100, 40, 0.2);
+}
+.left-page::before {
+  content: "❦";
+  display: block;
+  text-align: center;
+  color: #a07a2a;
+  font-size: 20px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.left-page::after {
+  content: "";
+  position: absolute;
+  inset: 10px 16px 10px 10px;
+  pointer-events: none;
+  border: 1px solid rgba(150, 110, 40, 0.55);
+  box-shadow:
+    inset 0 0 0 3px rgba(249, 241, 222, 0.9),
+    inset 0 0 0 4px rgba(150, 110, 40, 0.25);
+}
+.left-page .card-message {
+  color: #3b2a1a;
+  text-align: justify;
+  hyphens: auto;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.8;
+  margin: auto 0;
+  text-shadow: none;
+}
+.left-page .card-message em {
+  color: #7a1f2b;
+  text-shadow: none;
+}
+.left-page .card-signature {
+  color: #8a6a24;
+  border-top: 1px solid rgba(138, 106, 36, 0.35);
+  padding-top: 18px;
+  margin: 20px 0 auto;
+  font-size: 16px;
+  text-align: center;
+}
+.left-page .w,
+.left-page .card-signature {
+  animation: none;
+  opacity: 1;
+  filter: none;
+}
+.left-page.flip-in {
+  animation: leftIn 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.3s both;
+}
+@keyframes leftIn {
+  from {
+    opacity: 0;
+    transform: rotateY(80deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pg-no {
+  flex-shrink: 0;
+  text-align: center;
+  margin-top: 12px;
+  font:
+    italic 600 14px "Cormorant Garamond",
+    serif;
+  letter-spacing: 3px;
+  color: #8a6a24;
+}
+@media (max-width: 760px) {
+  .left-book {
+    left: 14px;
+    right: 10px;
+  }
+  .left-page {
+    padding: 28px 30px 30px 24px;
+  }
+}

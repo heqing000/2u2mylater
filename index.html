@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Merry Christmas</title>
+    <meta name="theme-color" content="#000000" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Một món quà nhỏ cho đêm Giáng sinh." />
+    <meta property="og:title" content="Merry Christmas" />
+    <meta
+      property="og:description"
+      content="Khẽ chạm để thắp sáng cây thông..."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;0,700;1,300;1,500;1,600;1,700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+    <script src="webcam.js" defer></script>
+  </head>
+  <body>
+    <button id="secret-letter-btn" type="button" aria-label="Mở thư Giáng sinh"
+      aria-controls="christmas-card-modal" aria-expanded="false">
+      <span class="letter-envelope" aria-hidden="true">
+        <span class="letter-note">Gửi <span class="to-name">T</span></span>
+        <span class="letter-pocket"></span>
+        <span class="letter-flap"></span>
+        <span class="letter-seal">✦</span>
+      </span>
+    </button>
+
+    <div
+      id="christmas-card-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mở khóa phong thư"
+      inert
+    >
+      <button
+        type="button"
+        class="card-close"
+        onclick="closeCard()"
+        aria-label="Đóng phong thư"
+      >
+        ×
+      </button>
+
+      <section class="letter-pin" id="letter-pin" hidden>
+        <span class="pin-seal" aria-hidden="true">✦</span>
+        <h2>Mở khóa phong thư</h2>
+        <p class="pin-instructions">Nhập mã PIN 4 số</p>
+        <div class="pin-dots" id="letter-pin-dots" role="img" aria-label="Đã nhập 0 trên 4 chữ số">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <p class="pin-status" id="letter-pin-status" role="status"></p>
+        <div class="pin-keypad" aria-label="Bàn phím số">
+          <button type="button" data-digit="1">1</button>
+          <button type="button" data-digit="2">2</button>
+          <button type="button" data-digit="3">3</button>
+          <button type="button" data-digit="4">4</button>
+          <button type="button" data-digit="5">5</button>
+          <button type="button" data-digit="6">6</button>
+          <button type="button" data-digit="7">7</button>
+          <button type="button" data-digit="8">8</button>
+          <button type="button" data-digit="9">9</button>
+          <button type="button" data-digit="0">0</button>
+          <button type="button" data-pin-delete aria-label="Xóa chữ số cuối">⌫</button>
+        </div>
+      </section>
+
+      <div class="card-3d-container" id="letter-card" hidden>
+        <div class="card-3d" id="real-3d-card" onclick="toggleCardOpen(event)">
+          <div class="card-page card-inside-right">
+            <div class="inside-content right-layout" id="custom-message">
+              <div class="book-wrap" onclick="event.stopPropagation()">
+                <div class="book-pages" id="book-pages">
+                  <div class="book-page active">
+                    <p class="card-message" id="letter-wish"></p>
+                  </div>
+                  <div class="book-page"><p class="card-message">###</p></div>
+                  <div class="book-page"><p class="card-message">####</p></div>
+                  <div class="book-page">
+                    <p class="card-message">###<br /><br />###</p>
+                  </div>
+                  <div class="book-page"><p class="card-message">###</p></div>
+                  <div class="book-page">
+                    <p class="card-message">## <br /><br /><em>###.</em></p>
+                    <h3 class="card-signature">— dh with love ✦ —</h3>
+                  </div>
+                </div>
+              </div>
+              <div class="book-nav" onclick="event.stopPropagation()">
+                <button
+                  type="button"
+                  class="book-btn"
+                  id="book-prev"
+                  onclick="bookGo(-1, event)"
+                  aria-label="Trang trước"
+                >
+                  ‹
+                </button>
+                <span id="book-count">1 / 6</span>
+                <button
+                  type="button"
+                  class="book-btn"
+                  id="book-next"
+                  onclick="bookGo(1, event)"
+                  aria-label="Trang sau"
+                >
+                  ›
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-hinge">
+            <div class="card-page card-front">
+              <div class="front-content" id="custom-cover">
+                <div class="front-flourish top">✦ ✧ ✦</div>
+                <div class="card-ornament">✧ M Ù A Đ Ô N G ✧</div>
+                <div class="cover-star">✦</div>
+                <div class="cover-wish">
+                  Gửi bạn một mùa đông<br />thật ấm áp.
+                </div>
+                <p class="click-hint">Khẽ chạm để mở thiệp</p>
+                <div class="front-flourish bottom">✦ ✧ ✦</div>
+              </div>
+            </div>
+
+            <div class="card-page card-front-inside">
+              <div class="inside-content">
+                <div class="card-ornament">✧ N O E L ✧</div>
+                <h1 class="card-title">Merry Christmas</h1>
+                <p class="card-wish">Thân gửi <span class="to-name">T</span></p>
+              </div>
+              <div class="left-book" id="left-book">
+                <div class="left-page" id="left-page"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button id="photo-btn" type="button" aria-label="Chụp ảnh lưu lại">
+      📷
+    </button>
+    <button id="sound-btn" class="show" type="button" aria-label="Âm thanh hiệu ứng" aria-pressed="true">♪</button>
+    <div id="webcam-shell" hidden aria-label="Webcam đang hoạt động">
+      <span class="camera-live-dot" aria-hidden="true"></span>
+      <video id="webcam-feed" autoplay muted playsinline></video>
+    </div>
+    <div id="orb-hint" aria-live="polite"></div>
+
+    <canvas id="canvas"></canvas>
+  </body>
+</html>
